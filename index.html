@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#7a1f6d">
+<title>Caça ao Tesouro · Análises Clínicas</title>
+<style>
+:root{--bg:#faf7fb;--card:#fff;--tx:#241a2b;--mut:#6b5e75;--pri:#7a1f6d;--ok:#1b7f4c;--okbg:#e4f5ec;--no:#b3261e;--nobg:#fdeceb;--bd:#e5dbe9;--btx:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#17111b;--card:#221a28;--tx:#f1e9f4;--mut:#b5a6bf;--pri:#d98bd0;--ok:#6fd6a0;--okbg:#14301f;--no:#ff8f86;--nobg:#3a1a18;--bd:#3a2e43;--btx:#17111b}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.2em 0 .6em}
+.mut{color:var(--mut);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+.st{display:block;text-decoration:none;color:inherit}
+.st b{color:var(--pri)}
+.st.lock{opacity:.55}
+button,input{font:inherit;-webkit-appearance:none;appearance:none;margin:0}
+.opt{display:block;width:100%;text-align:left;color:var(--tx);-webkit-text-fill-color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;touch-action:manipulation;font-size:16px}
+.opt:disabled{opacity:1}
+@media(hover:hover){.opt:hover{border-color:var(--pri)}}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+input.opt{cursor:text;text-transform:uppercase}
+.fb{border-radius:12px;padding:12px 14px;margin:12px 0}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.no{background:var(--nobg);border:1px solid var(--no)}
+.btn{background:var(--pri);color:var(--btx);-webkit-text-fill-color:var(--btx);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;margin-top:8px;touch-action:manipulation}
+.btn.sec{background:transparent;color:var(--mut);-webkit-text-fill-color:var(--mut);border:1px solid var(--bd)}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.clue{font-size:1.05rem}
+.code{font-size:1.8rem;font-weight:800;letter-spacing:.08em;color:var(--pri);text-align:center;padding:10px;word-break:break-word}
+a.back{color:var(--pri);text-decoration:none;font-size:.92rem}
+</style>
+</head>
+<body>
+<main id="app"><p>Carregando…</p></main>
+<noscript><p style="padding:16px">Ative o JavaScript para jogar.</p></noscript>
+<script>
+// ===== EDITE AQUI: dicas de local e palavra-código =====
+var CODIGO = "BIOMEDICINA";
+var ESTACOES = [
+
+ {id:"urina-eas", nome:"Urina e EAS", palavra:"NITRITO", frase:"Nasci do nitrato quando certas bactérias entram em ação. Na tira reativa, se eu apareço, o alerta de infecção urinária acende.", dica:"Dica do próximo local: (escreva aqui onde está o QR da estação 2)", perguntas:[
+  {q:"CASO CLÍNICO: mulher, 28 anos, com ardência ao urinar e aumento da frequência das micções. Urina recente (jato médio): pH alcalino, nitrito e leucócito esterase positivos; no sedimento, bacteriúria e leucocitúria. Qual a interpretação?",
+   o:["Infecção urinária: os achados químicos e microscópicos apontam para o mesmo processo","Amostra mal conservada: o pH alcalino mostra que bactérias cresceram no frasco","Proteinúria ortostática, sem relevância clínica"],c:0,
+   e:"A amostra é recente, então o pH alcalino não vem de má conservação. O nitrito indica bactérias (em geral Gram-negativas, como a E. coli, causa de cerca de 80% das infecções urinárias), a leucócito esterase indica leucócitos e o sedimento confirma os dois. Quando vários exames contam a mesma história, a chance de ser contaminação cai muito."},
+  {q:"CASO CLÍNICO: mulher, 35 anos, colheu a urina do EAS sem fazer higiene e aproveitando o primeiro jato. O sedimento mostra muitas células epiteliais e muco, sem leucocitúria. Qual a explicação mais provável?",
+   o:["Contaminação da coleta, com células da uretra e da vagina","Infecção renal em atividade","Cristalúria patológica"],c:0,
+   e:"Células epiteliais escamosas vêm da uretra e da vagina, e o muco aumenta com contaminação vaginal e não tem significado clínico. Sem leucócitos, não há sinal de infecção. Para evitar isso: boa higiene e coleta do jato médio, o melhor para o EAS."},
+  {q:"CASO CLÍNICO: uma urina colhida às 7h só chegou ao laboratório às 14h, sem refrigeração. Está turva, com cheiro de amônia e pH 8,5. Qual a conduta?",
+   o:["Liberar o resultado, pois o pH da urina normal é alcalino","Solicitar nova amostra: bactérias transformaram ureia em amônia e o pH subiu","Atribuir o resultado à hemólise e liberar"],c:1,
+   e:"Bactérias com urease quebram a ureia em amônia, que é alcalina e tem cheiro forte, e a urina fica turva. O pH normal da primeira urina é ácido (5,0 a 6,0). Como a alteração veio da conservação, a amostra não deve ser testada e uma nova é solicitada."},
+  {q:"CASO CLÍNICO: paciente com anemia hemolítica e pele amarelada. Sangue: bilirrubina indireta aumentada. Urina: bilirrubina negativa e urobilinogênio aumentado. Por que a bilirrubina não aparece na urina?",
+   o:["A bilirrubina indireta está ligada à albumina e é insolúvel em água, então o rim não a excreta","A bilirrubina foi destruída pela luz dentro do rim","A tira reativa só detecta bilirrubina no sangue"],c:0,
+   e:"A bilirrubina indireta (não conjugada) viaja ligada à albumina e é insolúvel em água, por isso não passa para a urina. Com mais hemólise, mais bilirrubina chega ao intestino e mais urobilinogênio é formado e reabsorvido, e ele sobe na urina."}
+ ]},
+ {id:"sedimentoscopia", nome:"Sedimentoscopia", palavra:"CILINDRO", frase:"Sou o molde do túbulo, feito com a proteína de Tamm-Horsfall. Quando tenho hemácias dentro de mim, o sangue veio do rim.", dica:"Dica do próximo local: (escreva aqui onde está o QR da estação 3)", perguntas:[
+  {q:"CASO CLÍNICO: homem, 25 anos, com urina avermelhada. No sedimento há hematúria com hemácias dismórficas (acantócitos) e cilindros hemáticos, sem bacteriúria nem leucocitúria. Qual a origem mais provável do sangue?",
+   o:["Pós-renal, por cálculo ou cistite","Renal glomerular, como em uma glomerulonefrite","Contaminação por secreção genital"],c:1,
+   e:"Hemácias dismórficas mostram que passaram pela membrana glomerular. Cilindro hemático mostra que o sangue estava dentro do túbulo renal quando o cilindro se formou. Juntos, apontam para os rins. Sem bactérias nem leucócitos, infecção e contaminação ficam menos prováveis."},
+  {q:"CASO CLÍNICO: amostra com pH 8,0 e densidade baixa. O sedimento mostra hemácias só como membranas vazias (“fantasmas”). Qual a interpretação?",
+   o:["Efeito da urina alcalina e diluída sobre as hemácias, sem indicar lesão glomerular","Hemácias dismórficas, que indicam glomerulonefrite","Hemácias crenadas, por urina concentrada"],c:0,
+   e:"Em urina alcalina as hemácias se rompem e ficam só com a membrana (“fantasmas”). Em urina diluída ficam maiores e arredondadas, e em urina concentrada ficam crenadas. São alterações da amostra. Já as dismórficas, com bulbos e fragmentos, indicam passagem pelo glomérulo."},
+  {q:"CASO CLÍNICO: paciente desidratado, com pouco volume urinário e urina ácida e concentrada. O sedimento mostra alguns cilindros hialinos e nada mais. Qual a interpretação?",
+   o:["Achado de pouca importância clínica, favorecido por urina ácida, concentrada e de fluxo lento","Prova de doença renal grave","Contaminação vaginal"],c:0,
+   e:"Os cilindros se formam nos túbulos distal e coletor com a proteína de Tamm-Horsfall, e acidez, urina concentrada, volume reduzido e fluxo lento favorecem essa formação. Pessoas normais eliminam até 1.000 cilindros hialinos por dia. Só a eliminação contínua pode indicar disfunção renal inicial."},
+  {q:"CASO CLÍNICO: urina de pH 8,0, com cristais em formato de “tampa de caixão”. Qual o cristal e o que o pH explica?",
+   o:["Fosfato triplo magnesiano, típico de urina alcalina","Ácido úrico, típico de urina com pH acima de 7,0","Oxalato de cálcio, típico de urina alcalina"],c:0,
+   e:"Urina alcalina forma fosfato triplo magnesiano (tampa de caixão), biurato de amônio e fosfato amorfo. Urina ácida forma ácido úrico (pH abaixo de 5,5), oxalato de cálcio e urato amorfo. Por isso o pH ajuda a identificar o cristal."}
+ ]},
+ {id:"lcr", nome:"LCR", palavra:"LÍQUOR", frase:"Sou produzido no plexo coróide e banho o cérebro e a medula. Quando sou coletado por punção lombar, conto muito sobre as meninges.", dica:"Dica do próximo local: (escreva aqui onde está o QR da estação 4)", perguntas:[
+  {q:"CASO CLÍNICO: paciente com febre e suspeita de meningite. Punção lombar: LCR turvo e esbranquiçado, glicose de 15 mg/dL (glicemia de 100 mg/dL), leucócitos muito aumentados com predomínio de neutrófilos, lactato de 40 mg/dL. Qual a hipótese mais provável?",
+   o:["Meningite viral","Meningite bacteriana","Meningite tuberculosa"],c:1,
+   e:"A glicose normal do LCR é cerca de 60 a 70% da glicemia, então 15 mg/dL é muito baixa: bactérias e neutrófilos a consomem. Lactato acima de 25 mg/dL e aspecto esbranquiçado (muitos leucócitos) reforçam. Na viral a glicose é normal com linfócitos aumentados. Na tuberculosa predominam linfócitos."},
+  {q:"CASO CLÍNICO: recém-nascido com aumento da cabeça. Suspeita-se de hidrocefalia por falha na reabsorção do líquor. Qual estrutura normalmente reabsorve o LCR?",
+   o:["As vilosidades aracnóideas, que levam o líquor ao sangue venoso","O plexo coróide, que o reabsorve nos ventrículos","A dura-máter, por filtração"],c:0,
+   e:"O plexo coróide produz o líquor. As vilosidades aracnóideas, que se projetam nos seios venosos, o reabsorvem. Se a absorção diminui ou há bloqueio nos ventrículos, o líquor se acumula e causa hidrocefalia, com aumento da cabeça no feto e no recém-nascido."},
+  {q:"CASO CLÍNICO: após uma punção lombar difícil, o LCR veio sanguinolento e formou coágulo no tubo. Qual a explicação mais provável?",
+   o:["Punção traumática, pois entrou fibrinogênio do plasma na amostra","Hemorragia intracraniana","Meningite tuberculosa"],c:0,
+   e:"Coágulo precisa de fibrinogênio. Na punção traumática o sangue do paciente entra na amostra e coagula. O líquor de hemorragia intracraniana não tem fibrinogênio suficiente para coagular. Na tuberculosa aparece uma película em forma de teia após refrigerar."},
+  {q:"CASO CLÍNICO: o LCR de um paciente, após uma noite refrigerado, formou uma película em forma de teia. Há aumento de linfócitos e ADA elevada. Qual a hipótese e qual coloração pesquisa o agente?",
+   o:["Meningite tuberculosa; Ziehl-Neelsen","Meningite por Cryptococcus; Ziehl-Neelsen","Meningite tuberculosa; tinta da China"],c:0,
+   e:"A película em teia, os linfócitos e a ADA (marcador de ativação linfocitária) apontam para meningite tuberculosa. O Mycobacterium tuberculosis é pesquisado pelo Ziehl-Neelsen. A tinta da China (nanquim) pesquisa Cryptococcus neoformans."}
+ ]},
+ {id:"espermograma", nome:"Espermograma", final:true, palavra:"NEUBAUER", frase:"Sou a câmara onde os espermatozoides são contados: dilua 1:20, conte os 4 quadrantes laterais e multiplique.", dica:"", perguntas:[
+  {q:"CASO CLÍNICO: homem, 32 anos, casal tenta engravidar há 1 ano. Espermograma: volume 2,5 mL, liquefação em 40 min, pH 7,6, concentração 40.000.000/mL, motilidade A+B de 20%, vitalidade de 70% e 30% de formas normais. Qual a interpretação?",
+   o:["Espermograma normal","Astenozoospermia e teratozoospermia, com concentração normal","Oligozoospermia e necrospermia"],c:1,
+   e:"Confira parâmetro por parâmetro. Volume (≥ 1,5 mL), liquefação (até 60 min), pH (7,2 a 8,0), concentração (> 15 milhões/mL) e vitalidade (> 58% de vivos) estão normais. A motilidade A+B de 20% está abaixo de 30%: astenozoospermia. Apenas 30% de formas normais, quando o esperado é acima de 50%: teratozoospermia."},
+  {q:"CASO CLÍNICO: a amostra de um paciente não liquefez em 60 minutos e o pH está em 8,4. Qual a causa mais provável?",
+   o:["Coleta em frasco de plástico","Deficiência das vesículas seminais","Deficiência prostática (falta de fibrinolisina)"],c:2,
+   e:"Logo após a ejaculação o sêmen forma um gel. A próstata libera a enzima (fibrinolisina) que desmancha esse coágulo. Sem ela, o gel persiste e o pH fica acima de 8,0. Já o pH ácido aponta para as vesículas seminais."},
+  {q:"CASO CLÍNICO: um paciente tem amostra com 240 espermatozoides contados nos 4 quadrantes laterais da câmara de Neubauer, na diluição 1:20. Qual o resultado e a interpretação?",
+   o:["12.000.000/mL: oligozoospermia","120.000.000/mL: normal","12.000.000/mL: normal"],c:0,
+   e:"Na diluição 1:20 multiplica-se a contagem por 50.000. Então 240 × 50.000 = 12.000.000/mL. O normal é acima de 15.000.000/mL, logo está abaixo: oligozoospermia."},
+  {q:"CASO CLÍNICO: na vitalidade com eosina-nigrosina de um paciente, foram contados 200 espermatozoides: 110 brancos e 90 rosados. Qual o resultado?",
+   o:["55% vivos: normal","55% vivos e 45% mortos: necrospermia","90% mortos: necrospermia"],c:1,
+   e:"Espermatozoide vivo não se cora (branco). O morto deixa o corante entrar e fica rosado. Vivos: 110 de 200 = 55%. O normal é acima de 58% de vivos, e acima de 42% de mortos é necrospermia (aqui, 45%)."}
+ ]}
+];
+// =======================================================
+
+// ===== Motor do jogo (não precisa editar daqui pra baixo) =====
+var app=document.getElementById("app");
+var KEY="cacaTesouro_v1";
+var ui={msg:""};
+var mem=null; // reserva se o localStorage estiver bloqueado
+
+function lerDB(){
+ try{var r=window.localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}
+ return mem;
+}
+function salvar(){
+ mem=db;
+ try{window.localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+}
+var db=lerDB()||{};
+if(!db.solved)db.solved={};
+if(!db.prog)db.prog={};
+
+function prog(id){
+ if(!db.prog[id])db.prog[id]={i:0,done:false,wrong:{}};
+ if(!db.prog[id].wrong)db.prog[id].wrong={};
+ return db.prog[id];
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function norm(x){
+ x=String(x).toUpperCase();
+ if(x.normalize)x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ x=x.replace(/[ÁÀÂÃÄ]/g,"A").replace(/[ÉÈÊË]/g,"E").replace(/[ÍÌÎÏ]/g,"I").replace(/[ÓÒÔÕÖ]/g,"O").replace(/[ÚÙÛÜ]/g,"U").replace(/Ç/g,"C");
+ return x.replace(/[^A-Z]/g,"");
+}
+function each(list,fn){Array.prototype.forEach.call(list,fn)}
+function indexDe(id){for(var k=0;k<ESTACOES.length;k++)if(ESTACOES[k].id===id)return k;return -1}
+function liberada(n){return n===0||!!db.solved[ESTACOES[n-1].id]}
+var VOLTAR='<a class="back" href="#">← Estações</a>';
+
+function home(){
+ var h='<h1>Caça ao Tesouro</h1><p class="mut">Análises Clínicas. Resolva os casos clínicos de cada estação. Depois, decifre a frase para descobrir a palavra-chave e ganhar a dica do próximo local. A última estação revela a palavra-código.</p>';
+ each(ESTACOES,function(s,n){
+  var ok=db.solved[s.id], lib=liberada(n);
+  var tag=ok?' ✅':(lib?'':' 🔒');
+  h+='<a class="card st'+(lib?'':' lock')+'" href="#'+s.id+'"><b>Estação '+(n+1)+'</b> · '+esc(s.nome)+(s.final?' <span class="mut">(final)</span>':'')+tag+'</a>';
+ });
+ h+='<button class="btn sec" id="reset">Recomeçar do zero</button>';
+ app.innerHTML=h;
+ document.getElementById("reset").onclick=function(){
+  if(window.confirm("Apagar todo o progresso neste aparelho?")){db={solved:{},prog:{}};salvar();home()}
+ };
+}
+
+function bloqueada(n){
+ var ant=ESTACOES[n-1];
+ app.innerHTML=VOLTAR+'<h1>Estação '+(n+1)+' 🔒</h1><div class="card"><p>Esta estação ainda está bloqueada.</p><p class="mut">Conclua primeiro a <b>Estação '+n+' · '+esc(ant.nome)+'</b> neste mesmo aparelho.</p><a class="btn" style="display:inline-block;text-decoration:none" href="#'+ant.id+'">Ir para a Estação '+n+'</a></div>';
+}
+
+function recompensa(s){
+ var h=VOLTAR+'<h1>Palavra descoberta 🎉</h1><div class="card"><p class="mut">Palavra-chave: <b>'+esc(s.palavra)+'</b></p>';
+ if(s.final)h+='<p>Palavra-código do grupo:</p><div class="code">'+esc(CODIGO)+'</div><p class="mut">Mostre esta palavra para validar a sua conclusão.</p>';
+ else h+='<p class="clue">'+esc(s.dica)+'</p>';
+ app.innerHTML=h+'</div>';
+}
+
+function charada(s,n){
+ var h=VOLTAR+'<h1>Estação concluída 🎉</h1><div class="card"><p>Agora descubra a <b>palavra-chave</b> desta estação:</p><p class="clue">“'+esc(s.frase)+'”</p><p class="mut">São '+norm(s.palavra).length+' letras e ela tem a ver com os casos que você acabou de resolver.</p>'+
+  '<form id="f" action="#" autocomplete="off"><input id="pw" class="opt" type="text" placeholder="Digite a palavra-chave" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
+  (ui.msg?'<div class="fb no">'+ui.msg+'</div>':'')+'<button class="btn" type="submit">Conferir</button></form></div>';
+ app.innerHTML=h;
+ document.getElementById("f").onsubmit=function(ev){
+  ev.preventDefault();
+  var v=document.getElementById("pw").value;
+  if(document.activeElement)document.activeElement.blur();
+  if(norm(v)===norm(s.palavra)){db.solved[s.id]=true;salvar();ui.msg="";recompensa(s)}
+  else{ui.msg='<b>Ainda não.</b> Releia a frase e pense nos casos que você resolveu.';charada(s,n)}
+  window.scrollTo(0,0);
+  return false;
+ };
+}
+
+function station(s,n){
+ var P=s.perguntas, p=prog(s.id);
+ if(!liberada(n))return bloqueada(n);
+ if(!P.length){app.innerHTML=VOLTAR+'<h1>Estação '+(n+1)+'</h1><div class="card">Esta estação ainda está em construção.</div>';return}
+ if(db.solved[s.id])return recompensa(s);
+ if(p.done||p.i>=P.length)return charada(s,n);
+ var q=P[p.i], w=p.wrong;
+ var h=VOLTAR+'<h2>Estação '+(n+1)+' · '+esc(s.nome)+'</h2><div class="bar"><i style="width:'+(p.i/P.length*100)+'%"></i></div>';
+ h+='<p class="mut">Pergunta '+(p.i+1)+' de '+P.length+'</p><div class="card"><p><b>'+esc(q.q)+'</b></p>';
+ each(q.o,function(t,k){h+='<button type="button" class="opt'+(w[k]?' no':'')+'" data-k="'+k+'"'+(w[k]?' disabled':'')+'>'+esc(t)+'</button>'});
+ if(ui.msg)h+='<div class="fb no">'+ui.msg+'</div>';
+ app.innerHTML=h+'</div>';
+ each(app.querySelectorAll("button.opt"),function(b){b.onclick=function(){answer(s,n,parseInt(b.getAttribute("data-k"),10))}});
+}
+
+function answer(s,n,k){
+ var p=prog(s.id), q=s.perguntas[p.i];
+ if(k===q.c){
+  var last=p.i===s.perguntas.length-1;
+  // avança e salva já, para não perder o progresso se a página recarregar
+  p.wrong={};if(last)p.done=true;else p.i++;
+  salvar();ui.msg="";
+  app.innerHTML=VOLTAR+'<h2>Estação '+(n+1)+' · '+esc(s.nome)+'</h2><div class="card"><p><b>'+esc(q.q)+'</b></p>'+
+   q.o.map(function(t,j){return '<div class="opt'+(j===q.c?' ok':'')+'">'+esc(t)+'</div>'}).join('')+
+   '<div class="fb ok"><b>Correto!</b> '+esc(q.e)+'</div><button type="button" class="btn" id="nx">'+(last?'Ver resultado':'Próxima')+'</button></div>';
+  document.getElementById("nx").onclick=function(){station(s,n);window.scrollTo(0,0)};
+ }else{
+  p.wrong[k]=1;salvar();
+  ui.msg='<b>Ainda não.</b> Releia a pergunta com calma e tente outra alternativa. Dica: pense no porquê de cada valor, não só no número.';
+  station(s,n);
+ }
+}
+
+function route(){
+ var id=(window.location.hash||"").replace(/^#/,""), n=indexDe(id);
+ ui.msg="";
+ if(n<0)home();else station(ESTACOES[n],n);
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+window.addEventListener("pageshow",function(e){if(e.persisted)route()});
+route();
+</script>
+</body>
+</html>
