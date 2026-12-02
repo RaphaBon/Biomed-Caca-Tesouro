@@ -36,6 +36,22 @@ input.opt{cursor:text;text-transform:uppercase}
 .clue{font-size:1.05rem}
 .code{font-size:1.8rem;font-weight:800;letter-spacing:.08em;color:var(--pri);text-align:center;padding:10px;word-break:break-word}
 a.back{color:var(--pri);text-decoration:none;font-size:.92rem}
+/* ===== Animação de fase concluída ===== */
+.cel{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(23,17,27,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .25s ease both}
+.cel .box{background:var(--card);border-radius:20px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.cel .big{font-size:3.2rem;line-height:1;animation:bounce 1s ease infinite}
+.cel h1{margin:.4em 0 .2em}
+.cel .pal{display:inline-block;margin:6px 0 10px;padding:6px 14px;border-radius:999px;background:var(--okbg);color:var(--ok);font-weight:800;letter-spacing:.06em}
+.cel .bar i{width:0;animation:fill 2.6s linear forwards}
+.cf{position:fixed;top:-12px;z-index:60;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fill{to{width:100%}}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r));opacity:.9}}
+.fadeUp{animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cel,.cel .box,.cel .big,.fadeUp{animation:none}.cf{display:none}}
 </style>
 </head>
 <body>
@@ -159,11 +175,47 @@ function bloqueada(n){
  app.innerHTML=VOLTAR+'<h1>Estação '+(n+1)+' 🔒</h1><div class="card"><p>Esta estação ainda está bloqueada.</p><p class="mut">Conclua primeiro a <b>Estação '+n+' · '+esc(ant.nome)+'</b> neste mesmo aparelho.</p><a class="btn" style="display:inline-block;text-decoration:none" href="#'+ant.id+'">Ir para a Estação '+n+'</a></div>';
 }
 
-function recompensa(s){
- var h=VOLTAR+'<h1>Palavra descoberta 🎉</h1><div class="card"><p class="mut">Palavra-chave: <b>'+esc(s.palavra)+'</b></p>';
- if(s.final)h+='<p>Palavra-código do grupo:</p><div class="code">'+esc(CODIGO)+'</div><p class="mut">Mostre esta palavra para validar a sua conclusão.</p>';
- else h+='<p class="clue">'+esc(s.dica)+'</p>';
- app.innerHTML=h+'</div>';
+function confete(){
+ var cores=["#7a1f6d","#d98bd0","#1b7f4c","#f2b705","#2f80ed","#ff6b6b"];
+ for(var k=0;k<70;k++){
+  var c=document.createElement("i");c.className="cf";
+  c.style.left=(Math.random()*100)+"vw";
+  c.style.background=cores[k%cores.length];
+  c.style.setProperty("--dx",(Math.random()*160-80)+"px");
+  c.style.setProperty("--r",(Math.random()*900-450)+"deg");
+  c.style.animationDuration=(1.8+Math.random()*1.6)+"s";
+  c.style.animationDelay=(Math.random()*.4)+"s";
+  document.body.appendChild(c);
+  (function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},4500)})(c);
+ }
+}
+var timerFase=null;
+function recompensa(s,n,animar){
+ if(timerFase){clearTimeout(timerFase);timerFase=null}
+ // Estação final: mostra a palavra-código
+ if(s.final){
+  app.innerHTML=VOLTAR+'<div class="fadeUp"><h1>Caça ao tesouro concluída 🏆</h1><div class="card"><p class="mut">Palavra-chave: <b>'+esc(s.palavra)+'</b></p><p>Palavra-código do grupo:</p><div class="code">'+esc(CODIGO)+'</div><p class="mut">Mostre esta palavra para validar a sua conclusão.</p></div></div>';
+  if(animar)confete();
+  return;
+ }
+ var prox=ESTACOES[n+1];
+ // Revisitando uma estação já concluída: só oferece o botão
+ if(!animar){
+  app.innerHTML=VOLTAR+'<h1>Estação '+(n+1)+' concluída ✅</h1><div class="card"><p class="mut">Palavra-chave: <b>'+esc(s.palavra)+'</b></p><a class="btn" style="display:inline-block;text-decoration:none" href="#'+prox.id+'">Ir para a Estação '+(n+2)+' →</a></div>';
+  return;
+ }
+ // Acabou de acertar: animação e redirecionamento automático
+ var ov=document.createElement("div");ov.className="cel";
+ ov.innerHTML='<div class="box"><div class="big">🎉</div><h1>Fase '+(n+1)+' concluída!</h1><div class="pal">'+esc(s.palavra)+'</div><p>Indo para a <b>Estação '+(n+2)+' · '+esc(prox.nome)+'</b>…</p><div class="bar"><i></i></div><button type="button" class="btn" id="irJa">Ir agora</button></div>';
+ document.body.appendChild(ov);
+ confete();
+ var ir=function(){
+  if(timerFase){clearTimeout(timerFase);timerFase=null}
+  if(ov.parentNode)ov.parentNode.removeChild(ov);
+  window.location.hash=prox.id;
+ };
+ document.getElementById("irJa").onclick=ir;
+ timerFase=setTimeout(ir,2600);
 }
 
 function charada(s,n){
@@ -175,7 +227,7 @@ function charada(s,n){
   ev.preventDefault();
   var v=document.getElementById("pw").value;
   if(document.activeElement)document.activeElement.blur();
-  if(norm(v)===norm(s.palavra)){db.solved[s.id]=true;salvar();ui.msg="";recompensa(s)}
+  if(norm(v)===norm(s.palavra)){db.solved[s.id]=true;salvar();ui.msg="";recompensa(s,n,true)}
   else{ui.msg='<b>Ainda não.</b> Releia a frase e pense nos casos que você resolveu.';charada(s,n)}
   window.scrollTo(0,0);
   return false;
@@ -186,7 +238,7 @@ function station(s,n){
  var P=s.perguntas, p=prog(s.id);
  if(!liberada(n))return bloqueada(n);
  if(!P.length){app.innerHTML=VOLTAR+'<h1>Estação '+(n+1)+'</h1><div class="card">Esta estação ainda está em construção.</div>';return}
- if(db.solved[s.id])return recompensa(s);
+ if(db.solved[s.id])return recompensa(s,n,false);
  if(p.done||p.i>=P.length)return charada(s,n);
  var q=P[p.i], w=p.wrong;
  var h=VOLTAR+'<h2>Estação '+(n+1)+' · '+esc(s.nome)+'</h2><div class="bar"><i style="width:'+(p.i/P.length*100)+'%"></i></div>';
